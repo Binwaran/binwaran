@@ -35,30 +35,25 @@ export const siteOrigin = isPlaceholder(site.url.replace("https://", ""))
 
 export type PersonName = { given: string; family: string; nick: string };
 
-const CHINESE_GIVEN_NAME = "[CHINESE_GIVEN_NAME]";
-const CHINESE_SURNAME = "[CHINESE_SURNAME]";
-
-const enName: PersonName = { given: "Binwaran", family: "Milinthajinda", nick: "Nofffie" };
-
 export const person: { name: Localized<PersonName> } = {
   name: {
-    en: enName,
+    en: { given: "Binwaran", family: "Milinthajinda", nick: "Nofffie" },
     th: { given: "พิณทร์วรันญ์", family: "มิลินทจินดา", nick: "น๊อฟฟี่" },
-    // Falls back to English until the Chinese name is provided.
-    zh: {
-      given: isPlaceholder(CHINESE_GIVEN_NAME) ? enName.given : CHINESE_GIVEN_NAME,
-      family: isPlaceholder(CHINESE_SURNAME) ? enName.family : CHINESE_SURNAME,
-      nick: "Nofffie",
-    },
+    zh: { given: "品婉兰", family: "米林塔金达", nick: "诺菲" },
   },
 };
 
+/**
+ * Cut-out portrait with transparent background (half-body, 878×1494).
+ * Used on desktop and mobile; mobile crops it with object-position.
+ * `src` is a lightweight WebP; `fallback` is the full-quality PNG.
+ */
 export const portrait = {
-  /** Full-body cut-out PNG with transparent background (desktop). */
-  full: "/images/portrait/portrait-full.png", // [PORTRAIT_FULL] not yet provided
-  /** Half-body crop (mobile). */
-  half: "/images/portrait/portrait-half.png", // [PORTRAIT_HALF] not yet provided
-  provided: false,
+  src: "/images/portrait/portrait.webp",
+  fallback: "/images/portrait/portrait.png",
+  width: 878,
+  height: 1494,
+  provided: true,
 };
 
 /* ------------------------------------------------------------------ */
