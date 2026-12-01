@@ -1,0 +1,379 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens (brief §4)                                            */
+/* ------------------------------------------------------------------ */
+:root {
+  --bg: #04120f;
+  --bg-grad:
+    radial-gradient(1200px 700px at 70% -10%, rgba(30, 120, 95, 0.35), transparent 60%),
+    linear-gradient(180deg, #03100e, #05171a 45%, #04120f);
+  --text: #e8fff6;
+  --text-muted: #a9c9be;
+  --mint: #5ff0be;
+  --mint-soft: #9ff5d6;
+  --mint-deep: #2fbf94;
+  --aqua: #6fcfe0;
+  --aqua-soft: #a8e3f0;
+  --glass: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(200, 255, 235, 0.08);
+  --glass-border-strong: rgba(200, 255, 235, 0.16);
+  --glow: 0 0 60px -20px rgba(95, 240, 190, 0.35);
+  --radius-card: 22px;
+  --radius-card-lg: 32px;
+  --container: 1240px;
+  --gutter: 40px;
+  --header-h: 72px;
+  --font-stack: var(--font-sora), var(--font-thai), var(--font-sc), system-ui, sans-serif;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 20px;
+    --header-h: 64px;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-deep: var(--mint-deep);
+  --color-aqua: var(--aqua);
+  --font-sans: var(--font-stack);
+  --breakpoint-md: 761px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-stack);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thai needs more line-height for stacked vowels/tone marks */
+:lang(th) body {
+  line-height: 1.65;
+}
+
+a {
+  color: var(--mint);
+}
+a:hover {
+  color: var(--mint-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+::selection {
+  background: rgba(95, 240, 190, 0.3);
+  color: var(--text);
+}
+
+.container-site {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+  color: var(--bg);
+}
+
+/* Page shell: holds the decorative sky. `overflow: clip` (not hidden) so the
+   sticky header keeps working while aurora bands can't cause horizontal scroll. */
+.site {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-grad);
+  overflow: clip;
+}
+.site > main {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header                                                              */
+/* ------------------------------------------------------------------ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(4, 18, 15, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--glass-border);
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-height: var(--header-h);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.brand:hover {
+  color: var(--text);
+}
+.nav-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+.nav-link:hover {
+  background: rgba(95, 240, 190, 0.1);
+  color: var(--text);
+}
+.nav-link[aria-current="page"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lang-switch {
+  display: flex;
+  padding: 4px;
+  margin: 0;
+  list-style: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(200, 255, 235, 0.1);
+}
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+.lang-switch a:hover {
+  color: var(--text);
+}
+.lang-switch a[aria-current="true"] {
+  background: var(--mint);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .site-header__inner {
+    padding-block: 8px;
+    row-gap: 4px;
+  }
+  .site-header__nav {
+    order: 3;
+    width: 100%;
+  }
+  .nav-links {
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+.site-footer__inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-block: 28px 40px;
+  font-size: 13px;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(200, 255, 235, 0.1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sky: aurora + stars (decorative)                                    */
+/* ------------------------------------------------------------------ */
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.aurora {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -140px;
+  height: 1000px;
+  filter: blur(60px);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.aurora span {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.aurora .a1 {
+  left: 5%;
+  top: 60px;
+  width: 70%;
+  height: 260px;
+  background: linear-gradient(90deg, rgba(47, 191, 148, 0), rgba(47, 240, 170, 0.55), rgba(95, 200, 240, 0.35), rgba(47, 191, 148, 0));
+  animation: aur1 16s ease-in-out infinite alternate;
+}
+.aurora .a2 {
+  left: 30%;
+  top: 190px;
+  width: 65%;
+  height: 200px;
+  background: linear-gradient(90deg, rgba(120, 255, 200, 0), rgba(120, 255, 200, 0.45), rgba(60, 180, 150, 0.3), rgba(60, 180, 150, 0));
+  animation: aur2 22s ease-in-out infinite alternate;
+}
+.aurora .a3 {
+  left: -5%;
+  top: 330px;
+  width: 55%;
+  height: 180px;
+  background: linear-gradient(90deg, rgba(80, 220, 200, 0), rgba(80, 220, 200, 0.35), rgba(80, 220, 200, 0));
+  animation: aur1 28s ease-in-out infinite alternate-reverse;
+}
+@keyframes aur1 {
+  from { transform: translateX(-6%) rotate(-8deg) scaleY(1); }
+  to { transform: translateX(8%) rotate(-3deg) scaleY(1.35); }
+}
+@keyframes aur2 {
+  from { transform: translateX(6%) rotate(6deg) scaleY(1); }
+  to { transform: translateX(-8%) rotate(1deg) scaleY(1.4); }
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(200, 255, 235, 0.9);
+  animation: twinkle ease-in-out infinite;
+}
+.star--big {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--text);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* Shared rise-in used by page headers */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in {
+  animation: rise-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.kicker {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion controls                                                     */
+/* ------------------------------------------------------------------ */
+/* Pause continuous animations while the tab is hidden (set by VisibilityPause) */
+html[data-tab-hidden] *,
+html[data-tab-hidden] *::before,
+html[data-tab-hidden] *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .star {
+    opacity: 0.6;
+  }
+}

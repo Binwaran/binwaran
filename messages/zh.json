@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "siteName": "Nofffie",
+    "homeTitle": "Binwaran Milinthajinda (Nofffie)",
+    "galleryTitle": "画廊",
+    "contactTitle": "联系"
+  },
+  "a11y": {
+    "skip": "跳到主要内容",
+    "mainNav": "主导航",
+    "language": "语言",
+    "homeLink": "Nofffie 首页"
+  },
+  "nav": { "home": "首页", "gallery": "画廊", "contact": "联系" },
+  "hero": {
+    "kicker": "你好，我是",
+    "tagline": "创始人 · 在新加坡与泰国打造AI驱动的企业。",
+    "scroll": "向下滚动探索",
+    "portraitAlt": "Binwaran Milinthajinda（Nofffie）的照片"
+  },
+  "biz": {
+    "kicker": "事业",
+    "title": "我领导的企业",
+    "count": "家公司",
+    "role": "职务",
+    "visit": "访问网站",
+    "more": "阅读更多",
+    "less": "收起",
+    "showDetails": "查看详情：{company}"
+  },
+  "cta": {
+    "title": "一起创造新事物",
+    "body": "商业合作、演讲、培训或新项目 — 期待与您交流。"
+  },
+  "gallery": {
+    "kicker": "精彩瞬间",
+    "title": "画廊",
+    "sub": "工作、演讲、活动与生活点滴 — 值得珍藏的瞬间。",
+    "filters": { "all": "全部", "work": "工作", "talks": "演讲与培训", "events": "活动", "life": "生活" },
+    "prev": "上一张",
+    "next": "下一张",
+    "close": "关闭"
+  },
+  "contact": {
+    "kicker": "联系",
+    "title": "来聊聊吧",
+    "sub": "商业合作、演讲、AI培训或新项目，邮件是最快的联系方式，也欢迎在社交媒体上关注我。",
+    "mailLabel": "商务邮箱",
+    "send": "发送邮件",
+    "copy": "复制",
+    "copied": "已复制"
+  },
+  "location": "新加坡 · 泰国"
+}
