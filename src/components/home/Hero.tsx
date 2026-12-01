@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CrystalMark } from "@/components/CrystalMark";
 import { person, portrait } from "@/content/site";
@@ -48,7 +49,8 @@ export async function Hero() {
               ),
             )}
           </svg>
-          <div className="portrait">
+          <div className="portrait-aura" aria-hidden="true" />
+          <div className="portrait" style={{ "--portrait-mask": `url(${portrait.src})` } as CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-optimised WebP */}
             <img
               className="portrait__img"
