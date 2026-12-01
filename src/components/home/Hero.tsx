@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CrystalMark } from "@/components/CrystalMark";
 import { person, portrait } from "@/content/site";
 import type { Locale } from "@/i18n/routing";
 import { DriftLayer } from "./DriftLayer";
+import { GlowStar } from "./GlowStar";
 import { HeroFx } from "./HeroFx";
 import { IntroFlag } from "./IntroFlag";
 
@@ -70,7 +70,7 @@ export async function Hero() {
             <span className="n1 intro-up">{n.given}</span>
             <span className="n2 intro-up">{n.family}</span>
             <span className="n3 intro-up">
-              <CrystalMark size={30} detailed={false} />
+              <GlowStar size={42} />
               {n.nick}
             </span>
           </h1>
