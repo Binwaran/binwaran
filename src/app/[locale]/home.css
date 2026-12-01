@@ -63,8 +63,13 @@
 .orbits {
   position: absolute;
   inset: 0;
+  z-index: 0;
   opacity: 0;
   pointer-events: none;
+  /* Rings orbit BEHIND the portrait: their lower arcs fade out before they
+     reach the body, so they never appear to cross in front of it. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 74%);
+  mask-image: linear-gradient(to bottom, #000 52%, transparent 74%);
   animation: fade-in 1.2s ease 0.3s forwards;
 }
 .orbit {
@@ -180,8 +185,8 @@
   object-fit: cover;
   object-position: 50% 8%;
   /* Bottom of the photo dissolves into the sky instead of a hard cut */
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
 }
 /* Light streak follows the pointer, masked to the portrait silhouette only */
 .portrait__glare {
@@ -191,8 +196,8 @@
   mix-blend-mode: soft-light;
   opacity: 0;
   transition: opacity 0.6s ease;
-  -webkit-mask-image: var(--portrait-mask), linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: var(--portrait-mask), linear-gradient(to bottom, #000 72%, transparent 100%);
+  -webkit-mask-image: var(--portrait-mask), linear-gradient(to bottom, #000 88%, transparent 100%);
+  mask-image: var(--portrait-mask), linear-gradient(to bottom, #000 88%, transparent 100%);
   -webkit-mask-size: cover, 100% 100%;
   mask-size: cover, 100% 100%;
   -webkit-mask-position: 50% 8%, 0 0;
