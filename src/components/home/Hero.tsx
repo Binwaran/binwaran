@@ -66,7 +66,6 @@ export async function Hero() {
         </div>
 
         <div className="hero-copy">
-          <p className="kicker intro-up">{t("kicker")}</p>
           <h1 className="names" id="hero-name">
             <span className="n1 intro-up">{n.given}</span>
             <span className="n2 intro-up">{n.family}</span>

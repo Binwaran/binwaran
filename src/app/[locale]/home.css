@@ -217,10 +217,6 @@
 }
 
 /* Name block */
-.hero-copy .kicker {
-  font-size: 15px;
-  margin-bottom: 20px;
-}
 .names {
   margin: 0;
   font-weight: 600;
@@ -302,7 +298,6 @@
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
-.hero-copy .kicker { animation-delay: 3s; }
 .n1 { animation-delay: 3.1s; }
 .n2 { animation-delay: 3.25s; }
 .n3 { animation-delay: 3.4s; }
