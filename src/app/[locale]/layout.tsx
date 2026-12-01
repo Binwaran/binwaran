@@ -6,7 +6,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SkyBackground } from "@/components/SkyBackground";
+import { AuroraSky, SkyBackground } from "@/components/SkyBackground";
 import { VisibilityPause } from "@/components/VisibilityPause";
 import { INTRO_KEY } from "@/lib/intro";
 import { htmlLang, routing } from "@/i18n/routing";
@@ -73,6 +73,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <a href="#main" className="skip-link">
             {t("a11y.skip")}
           </a>
+          <AuroraSky />
           <div className="site">
             <SkyBackground />
             <SiteHeader />

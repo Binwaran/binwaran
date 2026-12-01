@@ -3,157 +3,211 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Aurora borealis curtains: long vertical light rays hanging from wavy,
- * slowly swaying ribbons. Drawn at half resolution on a 2D canvas, ~30fps,
- * paused when off-screen or the tab is hidden; one static frame with
- * prefers-reduced-motion.
+ * Aurora borealis rendered with a small WebGL fragment shader.
+ *
+ * Look (per Nofffie's reference clips): pure black sky; soft green curtains
+ * that glow brightest along their lower edge and fade upward through teal
+ * into violet; faint vertical rays that shimmer; ribbons flowing in waves.
+ * Deliberately not too bright (soft tone-mapping).
+ *
+ * Perf: renders at reduced resolution, capped at 30fps, pauses when the tab is
+ * hidden, one static frame with prefers-reduced-motion. Falls back to the CSS
+ * glow underneath when WebGL is unavailable.
  */
 
-type Ribbon = {
-  y: number; // base line (0–1 of canvas height)
-  tilt: number; // slope across the width
-  amp: number; // wave amplitude
-  k1: number; // wave frequencies
-  k2: number;
-  w1: number; // wave speeds (rad/ms)
-  w2: number;
-  ray: number; // ray length (0–1 of height)
-  stripe: number; // striation frequency
-  ws: number; // striation drift speed
-  alpha: number;
-  x0: number; // horizontal span (0–1), faded at the ends
-  x1: number;
-  sprite: 0 | 1;
-};
+const VERT = `
+attribute vec2 a_pos;
+void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+`;
 
-const RIBBONS: Ribbon[] = [
-  { y: 0.34, tilt: -0.16, amp: 0.05, k1: 1.1, k2: 2.7, w1: 0.00022, w2: 0.00017, ray: 0.36, stripe: 70, ws: 0.0005, alpha: 0.7, x0: -0.05, x1: 1.05, sprite: 0 },
-  { y: 0.46, tilt: 0.12, amp: 0.045, k1: 1.6, k2: 3.3, w1: 0.00018, w2: 0.00025, ray: 0.26, stripe: 88, ws: 0.0007, alpha: 0.42, x0: 0.22, x1: 1.05, sprite: 1 },
-  { y: 0.24, tilt: 0.06, amp: 0.035, k1: 2.1, k2: 1.3, w1: 0.00027, w2: 0.00012, ray: 0.22, stripe: 60, ws: 0.0004, alpha: 0.34, x0: -0.05, x1: 0.68, sprite: 0 },
-];
+const FRAG = `
+precision mediump float;
+uniform vec2 u_res;
+uniform float u_time;
+uniform float u_dim;
 
-const SCALE = 0.5; // render at half resolution, CSS scales it up softly
-const STEP = 2; // ray width in canvas px
-const FRAME_MS = 1000 / 30;
-const TAU = Math.PI * 2;
-
-function makeSprite(stops: Array<[number, string]>) {
-  const c = document.createElement("canvas");
-  c.width = 1;
-  c.height = 256;
-  const g = c.getContext("2d")!;
-  const grad = g.createLinearGradient(0, 0, 0, 256);
-  for (const [o, col] of stops) grad.addColorStop(o, col);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 1, 256);
-  return c;
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p *= 2.03;
+    a *= 0.5;
+  }
+  return v;
 }
 
-const smooth = (e0: number, e1: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
-  return t * t * (3 - 2 * t);
-};
+// One aurora curtain. uv.y grows upward.
+vec3 curtain(vec2 uv, float t, float base, float amp, float freq, float speed,
+             float seed, float height, float bright) {
+  float x = uv.x;
+  // Ribbon centre line: travelling waves + slow organic drift
+  float wave = sin(x * freq + t * speed + seed) * amp
+             + sin(x * freq * 2.3 - t * speed * 1.7 + seed * 2.0) * amp * 0.35
+             + (fbm(vec2(x * 1.4 + t * 0.04, seed)) - 0.5) * amp * 1.8;
+  float d = uv.y - (base + wave);
+
+  // Sharp glow just below the edge, long soft tail above it
+  float body = d < 0.0 ? exp(d * 60.0) : exp(-d / height);
+
+  // Vertical rays: noise stretched vertically, sliding along the curtain
+  float rays = fbm(vec2(x * 26.0 + wave * 18.0 + t * 0.10 + seed * 7.0, d * 1.4 - t * 0.12));
+  rays = smoothstep(0.28, 0.86, rays);
+
+  // Gentle shimmer
+  float flick = 0.72 + 0.28 * noise(vec2(x * 10.0 - t * 1.1, t * 0.7 + seed));
+
+  // Curtains brighten and fade along their length, slowly drifting
+  float patchy = 0.35 + 0.85 * smoothstep(0.25, 0.75, fbm(vec2(x * 0.9 - t * 0.035, seed * 3.1)));
+
+  float glow = body * (0.30 + 0.95 * rays) * flick * bright * patchy;
+  glow += exp(-abs(d) * 95.0) * 0.30 * bright * patchy * (0.55 + 0.45 * rays); // bright lower rim
+
+  vec3 green  = vec3(0.20, 1.00, 0.58);
+  vec3 teal   = vec3(0.08, 0.70, 0.66);
+  vec3 violet = vec3(0.30, 0.14, 0.66);
+  float h = clamp(d / height * 0.8, 0.0, 1.0);
+  vec3 col = mix(green, teal, smoothstep(0.0, 0.35, h));
+  col = mix(col, violet, smoothstep(0.30, 1.0, h));
+  return col * glow;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_res;
+  float aspect = u_res.x / u_res.y;
+  vec2 p = vec2(uv.x * max(aspect, 0.75), uv.y);
+  float t = u_time;
+
+  vec3 c = vec3(0.0);
+  c += curtain(p, t, 0.58, 0.110, 1.8,  0.30, 1.3, 0.20, 0.72);
+  c += curtain(p, t, 0.72, 0.070, 2.6, -0.24, 4.7, 0.14, 0.40);
+  c += curtain(p, t, 0.46, 0.085, 1.3,  0.19, 8.1, 0.24, 0.32);
+
+  c *= smoothstep(0.08, 0.48, uv.y);   // fade toward the bottom of the screen
+  c = 1.0 - exp(-c * 0.95);            // soft tone-map: never harsh
+  c *= u_dim;
+  gl_FragColor = vec4(c, 1.0);
+}
+`;
+
+const FRAME_MS = 1000 / 30;
+
+function compile(gl: WebGLRenderingContext, type: number, src: string) {
+  const s = gl.createShader(type);
+  if (!s) return null;
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    gl.deleteShader(s);
+    return null;
+  }
+  return s;
+}
 
 export function AuroraCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    if (!canvas) return;
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
+    if (!gl) return; // CSS fallback stays visible
+
+    const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    const prog = gl.createProgram();
+    if (!vs || !fs || !prog) return;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    const uTime = gl.getUniformLocation(prog, "u_time");
+    const uDim = gl.getUniformLocation(prog, "u_dim");
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = window.matchMedia("(max-width: 760px)").matches;
+    const scale = small ? 0.4 : 0.5;
 
-    // Ray sprites: faint violet tip → mint body → bright base (like a real aurora curtain)
-    const sprites = [
-      makeSprite([
-        [0, "rgba(130,110,255,0)"],
-        [0.18, "rgba(130,110,255,0.10)"],
-        [0.55, "rgba(70,235,170,0.35)"],
-        [0.9, "rgba(160,255,215,0.95)"],
-        [1, "rgba(160,255,215,0)"],
-      ]),
-      makeSprite([
-        [0, "rgba(111,207,224,0)"],
-        [0.5, "rgba(111,207,224,0.28)"],
-        [0.9, "rgba(168,240,230,0.85)"],
-        [1, "rgba(168,240,230,0)"],
-      ]),
-    ];
-
-    let w = 0;
-    let h = 0;
     const resize = () => {
-      w = Math.max(1, Math.round(canvas.clientWidth * SCALE));
-      h = Math.max(1, Math.round(canvas.clientHeight * SCALE));
-      canvas.width = w;
-      canvas.height = h;
+      const w = Math.max(1, Math.round(canvas.clientWidth * scale));
+      const h = Math.max(1, Math.round(canvas.clientHeight * scale));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+      gl.uniform2f(uRes, w, h);
     };
 
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
-      for (const r of RIBBONS) {
-        const sprite = sprites[r.sprite];
-        for (let x = 0; x < w; x += STEP) {
-          const nx = x / w;
-          const env = smooth(r.x0, r.x0 + 0.18, nx) * (1 - smooth(r.x1 - 0.18, r.x1, nx));
-          if (env <= 0.01) continue;
-          const base =
-            h *
-            (r.y +
-              r.tilt * (nx - 0.5) +
-              r.amp * Math.sin(nx * r.k1 * TAU + t * r.w1) +
-              r.amp * 0.5 * Math.sin(nx * r.k2 * TAU - t * r.w2));
-          // Vertical striations that drift along the curtain
-          const s = 0.5 + 0.5 * Math.sin(nx * r.stripe + t * r.ws + 2 * Math.sin(nx * 5 + t * 0.0003));
-          const bright = 0.15 + 0.85 * s * s * s;
-          const len = h * r.ray * (0.65 + 0.35 * Math.sin(nx * 9 + t * 0.00035));
-          ctx.globalAlpha = r.alpha * bright * env;
-          ctx.drawImage(sprite, x, base - len, STEP + 0.5, len);
-        }
-      }
-      ctx.globalAlpha = 1;
+    // Dim gently once the visitor scrolls past the first screen
+    const dim = () => {
+      const k = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+      return 1 - 0.4 * k * k * (3 - 2 * k);
+    };
+
+    const T0 = 12; // start mid-motion
+    const draw = (sec: number) => {
+      gl.uniform1f(uTime, T0 + sec);
+      gl.uniform1f(uDim, dim());
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 
     resize();
+    draw(0);
+    canvas.classList.add("is-ready");
+
     const ro = new ResizeObserver(() => {
       resize();
       if (reduce) draw(0);
     });
     ro.observe(canvas);
 
+    if (reduce) {
+      const onScroll = () => draw(0);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => {
+        ro.disconnect();
+        window.removeEventListener("scroll", onScroll);
+      };
+    }
+
     let raf = 0;
     let last = 0;
-    let visible = true;
-    const t0 = performance.now() - 40000; // start mid-motion, not at phase 0
-
+    const start0 = performance.now();
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       if (now - last < FRAME_MS) return;
       last = now;
-      draw(now - t0);
+      draw((now - start0) / 1000);
     };
     const start = () => {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop);
+      if (!raf && !document.hidden) raf = requestAnimationFrame(loop);
     };
     const stop = () => {
       cancelAnimationFrame(raf);
       raf = 0;
     };
-
-    draw(40000);
-    canvas.classList.add("is-ready");
-    if (reduce) {
-      return () => ro.disconnect();
-    }
-
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else stop();
-    });
-    io.observe(canvas);
     const onVis = () => (document.hidden ? stop() : start());
     document.addEventListener("visibilitychange", onVis);
     start();
@@ -161,7 +215,6 @@ export function AuroraCanvas() {
     return () => {
       stop();
       ro.disconnect();
-      io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);

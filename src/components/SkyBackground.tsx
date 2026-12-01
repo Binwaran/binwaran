@@ -8,17 +8,21 @@ const DUST = {
   "--dust-b": makeStarDust(690, 90, 23),
 } as CSSProperties;
 
-/** Black galaxy sky: nebula + milky way + star dust + aurora curtains + twinkling stars. Decorative only. */
+/** Fixed aurora sky behind the whole page. Decorative only. */
+export function AuroraSky() {
+  return (
+    <div className="aurora" aria-hidden="true">
+      <AuroraCanvas />
+      <div className="aurora__fallback" />
+    </div>
+  );
+}
+
+/** Star dust + twinkling stars across the page (above the aurora). Decorative only. */
 export function SkyBackground() {
   return (
     <div className="sky-layer" aria-hidden="true">
-      <div className="nebula" />
-      <div className="milky-way" />
       <div className="star-dust" style={DUST} />
-      <div className="aurora">
-        <AuroraCanvas />
-        <div className="aurora__fallback" />
-      </div>
       {STARS.map((st, i) => (
         <span
           key={i}
