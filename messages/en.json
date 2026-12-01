@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "siteName": "Nofffie",
+    "homeTitle": "Binwaran Milinthajinda (Nofffie)",
+    "galleryTitle": "Gallery",
+    "contactTitle": "Contact"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "mainNav": "Main",
+    "language": "Language",
+    "homeLink": "Nofffie home"
+  },
+  "nav": { "home": "Home", "gallery": "Gallery", "contact": "Contact" },
+  "hero": {
+    "kicker": "Hello, I'm",
+    "tagline": "Founder building AI-powered businesses across Singapore and Thailand.",
+    "scroll": "Scroll to explore",
+    "portraitAlt": "Portrait of Binwaran Milinthajinda (Nofffie)"
+  },
+  "biz": {
+    "kicker": "Ventures",
+    "title": "Businesses I lead",
+    "count": "companies",
+    "role": "Role",
+    "visit": "Visit website",
+    "more": "Read more",
+    "less": "Show less",
+    "showDetails": "Show details for {company}"
+  },
+  "cta": {
+    "title": "Let's build something together",
+    "body": "Partnerships, speaking, training or a new project — I'd love to hear from you."
+  },
+  "gallery": {
+    "kicker": "Moments",
+    "title": "Gallery",
+    "sub": "Work, talks, events and life in between — a few moments worth keeping.",
+    "filters": { "all": "All", "work": "Work", "talks": "Talks & training", "events": "Events", "life": "Life" },
+    "prev": "Previous",
+    "next": "Next",
+    "close": "Close"
+  },
+  "contact": {
+    "kicker": "Contact",
+    "title": "Let's talk",
+    "sub": "For partnerships, speaking, AI training or new projects, email is the fastest way to reach me. You can also find me on social.",
+    "mailLabel": "Business email",
+    "send": "Send email",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "location": "Singapore · Thailand"
+}
