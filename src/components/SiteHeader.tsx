@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { localeLabel, htmlLang, routing } from "@/i18n/routing";
-import { CrystalMark } from "./CrystalMark";
+import { GlowStar } from "./home/GlowStar";
 
 const NAV = [
   { href: "/", key: "home" },
@@ -22,7 +22,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container-site site-header__inner">
         <Link href="/" className="brand" aria-label={t("a11y.homeLink")}>
-          <CrystalMark />
+          <GlowStar size={30} idPrefix="logo-star" />
           Nofffie
         </Link>
 

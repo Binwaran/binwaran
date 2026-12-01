@@ -11,9 +11,12 @@
     "language": "Language",
     "homeLink": "Nofffie home"
   },
-  "nav": { "home": "Home", "gallery": "Gallery", "contact": "Contact" },
+  "nav": {
+    "home": "Home",
+    "gallery": "Gallery",
+    "contact": "Contact"
+  },
   "hero": {
-    "kicker": "Hello, I'm",
     "tagline": "Founder building AI-powered businesses across Singapore and Thailand.",
     "scroll": "Scroll to explore",
     "portraitAlt": "Portrait of Binwaran Milinthajinda (Nofffie)"
@@ -26,7 +29,9 @@
     "visit": "Visit website",
     "more": "Read more",
     "less": "Show less",
-    "showDetails": "Show details for {company}"
+    "showDetails": "Show details for {company}",
+    "shotPending": "Screenshot placeholder",
+    "newTab": "(opens in a new tab)"
   },
   "cta": {
     "title": "Let's build something together",
@@ -36,10 +41,17 @@
     "kicker": "Moments",
     "title": "Gallery",
     "sub": "Work, talks, events and life in between — a few moments worth keeping.",
-    "filters": { "all": "All", "work": "Work", "talks": "Talks & training", "events": "Events", "life": "Life" },
+    "filters": {
+      "all": "All",
+      "work": "Work",
+      "talks": "Talks & training",
+      "events": "Events",
+      "life": "Life"
+    },
     "prev": "Previous",
     "next": "Next",
-    "close": "Close"
+    "close": "Close",
+    "photoLabel": "Photo {n} · {category}"
   },
   "contact": {
     "kicker": "Contact",

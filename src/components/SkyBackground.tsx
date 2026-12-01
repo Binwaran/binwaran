@@ -1,16 +1,28 @@
-import { makeStars } from "@/lib/stars";
+import type { CSSProperties } from "react";
+import { makeStarDust, makeStars } from "@/lib/stars";
+import { AuroraCanvas } from "./AuroraCanvas";
 
 const STARS = makeStars();
+const DUST = {
+  "--dust-a": makeStarDust(420, 60, 11),
+  "--dust-b": makeStarDust(690, 90, 23),
+} as CSSProperties;
 
-/** Aurora bands at the top of the page + twinkling stars. Purely decorative. */
+/** Fixed aurora sky behind the whole page. Decorative only. */
+export function AuroraSky() {
+  return (
+    <div className="aurora" aria-hidden="true">
+      <AuroraCanvas />
+      <div className="aurora__fallback" />
+    </div>
+  );
+}
+
+/** Star dust + twinkling stars across the page (above the aurora). Decorative only. */
 export function SkyBackground() {
   return (
     <div className="sky-layer" aria-hidden="true">
-      <div className="aurora">
-        <span className="a1" />
-        <span className="a2" />
-        <span className="a3" />
-      </div>
+      <div className="star-dust" style={DUST} />
       {STARS.map((st, i) => (
         <span
           key={i}

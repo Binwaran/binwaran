@@ -11,9 +11,12 @@
     "language": "语言",
     "homeLink": "Nofffie 首页"
   },
-  "nav": { "home": "首页", "gallery": "画廊", "contact": "联系" },
+  "nav": {
+    "home": "首页",
+    "gallery": "画廊",
+    "contact": "联系"
+  },
   "hero": {
-    "kicker": "你好，我是",
     "tagline": "创始人 · 在新加坡与泰国打造AI驱动的企业。",
     "scroll": "向下滚动探索",
     "portraitAlt": "品婉兰 米林塔金达（诺菲）的照片"
@@ -26,7 +29,9 @@
     "visit": "访问网站",
     "more": "阅读更多",
     "less": "收起",
-    "showDetails": "查看详情：{company}"
+    "showDetails": "查看详情：{company}",
+    "shotPending": "网站截图占位",
+    "newTab": "（在新标签页打开）"
   },
   "cta": {
     "title": "一起创造新事物",
@@ -36,10 +41,17 @@
     "kicker": "精彩瞬间",
     "title": "画廊",
     "sub": "工作、演讲、活动与生活点滴 — 值得珍藏的瞬间。",
-    "filters": { "all": "全部", "work": "工作", "talks": "演讲与培训", "events": "活动", "life": "生活" },
+    "filters": {
+      "all": "全部",
+      "work": "工作",
+      "talks": "演讲与培训",
+      "events": "活动",
+      "life": "生活"
+    },
     "prev": "上一张",
     "next": "下一张",
-    "close": "关闭"
+    "close": "关闭",
+    "photoLabel": "照片 {n} · {category}"
   },
   "contact": {
     "kicker": "联系",
