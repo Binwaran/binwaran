@@ -4,10 +4,9 @@
 /* Design tokens (brief §4)                                            */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #04120f;
-  --bg-grad:
-    radial-gradient(1200px 700px at 70% -10%, rgba(30, 120, 95, 0.35), transparent 60%),
-    linear-gradient(180deg, #03100e, #05171a 45%, #04120f);
+  /* Deep-space black with a hint of green (Nofffie feedback: black galaxy sky) */
+  --bg: #020605;
+  --bg-grad: linear-gradient(180deg, #010403 0%, #03090a 40%, #020605 100%);
   --text: #e8fff6;
   --text-muted: #a9c9be;
   --mint: #5ff0be;
@@ -97,6 +96,18 @@ a:hover {
   box-sizing: border-box;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .skip-link {
   position: absolute;
   left: 12px;
@@ -129,6 +140,10 @@ a:hover {
   position: relative;
   z-index: 2;
 }
+/* Keep copy readable where it crosses bright aurora streaks */
+.site > main :is(h1, h2, p, .kicker, dd, dt) {
+  text-shadow: 0 1px 14px rgba(1, 4, 3, 0.85);
+}
 
 /* ------------------------------------------------------------------ */
 /* Header                                                              */
@@ -137,7 +152,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(4, 18, 15, 0.55);
+  background: rgba(2, 6, 5, 0.55);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--glass-border);
@@ -256,62 +271,87 @@ a:hover {
 }
 
 /* ------------------------------------------------------------------ */
-/* Sky: aurora + stars (decorative)                                    */
+/* Sky: deep-space galaxy + aurora curtains + stars (all decorative)   */
 /* ------------------------------------------------------------------ */
 .sky-layer {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
+/* Soft nebula clouds that give the black sky its "galaxy" depth */
+.nebula {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 18% 8%, rgba(18, 92, 78, 0.28), transparent 70%),
+    radial-gradient(45% 30% at 88% 22%, rgba(58, 40, 120, 0.22), transparent 70%),
+    radial-gradient(50% 30% at 70% 62%, rgba(20, 70, 90, 0.16), transparent 70%),
+    radial-gradient(40% 25% at 12% 88%, rgba(60, 36, 110, 0.14), transparent 70%);
+}
+
+/* Faint milky-way band crossing the sky */
+.milky-way {
+  position: absolute;
+  left: -20%;
+  top: 30%;
+  width: 140%;
+  height: 340px;
+  transform: rotate(-18deg);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(190, 230, 255, 0.07), rgba(150, 120, 255, 0.04) 45%, transparent 75%);
+  filter: blur(30px);
+}
+
+/* Dense, static star dust (CSS-only, no DOM cost). Two tile sizes so the pattern never visibly repeats. */
+.star-dust {
+  position: absolute;
+  inset: 0;
+  background-image: var(--dust-a), var(--dust-b);
+  background-size: 420px 420px, 690px 690px;
+  opacity: 0.85;
+}
+
+/* Aurora: long green curtains drawn on a canvas (see AuroraCanvas.tsx).
+   The gradient underneath is the no-JS / reduced-data fallback. */
 .aurora {
   position: absolute;
-  left: -10%;
-  right: -10%;
-  top: -140px;
-  height: 1000px;
-  filter: blur(60px);
-  opacity: 0.9;
-  pointer-events: none;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 860px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
 }
-.aurora span {
+.aurora__fallback {
   position: absolute;
-  border-radius: 50%;
-  mix-blend-mode: screen;
-  will-change: transform;
+  inset: 0;
+  background:
+    linear-gradient(172deg, transparent 18%, rgba(47, 240, 170, 0.18) 30%, transparent 44%),
+    linear-gradient(186deg, transparent 32%, rgba(111, 207, 224, 0.12) 42%, transparent 54%);
+  filter: blur(18px);
 }
-.aurora .a1 {
-  left: 5%;
-  top: 60px;
-  width: 70%;
-  height: 260px;
-  background: linear-gradient(90deg, rgba(47, 191, 148, 0), rgba(47, 240, 170, 0.55), rgba(95, 200, 240, 0.35), rgba(47, 191, 148, 0));
-  animation: aur1 16s ease-in-out infinite alternate;
+.aurora__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(1.2px) saturate(1.15);
+  opacity: 0;
+  transition: opacity 1.6s ease;
 }
-.aurora .a2 {
-  left: 30%;
-  top: 190px;
-  width: 65%;
-  height: 200px;
-  background: linear-gradient(90deg, rgba(120, 255, 200, 0), rgba(120, 255, 200, 0.45), rgba(60, 180, 150, 0.3), rgba(60, 180, 150, 0));
-  animation: aur2 22s ease-in-out infinite alternate;
+.aurora__canvas.is-ready {
+  opacity: 1;
 }
-.aurora .a3 {
-  left: -5%;
-  top: 330px;
-  width: 55%;
-  height: 180px;
-  background: linear-gradient(90deg, rgba(80, 220, 200, 0), rgba(80, 220, 200, 0.35), rgba(80, 220, 200, 0));
-  animation: aur1 28s ease-in-out infinite alternate-reverse;
+.aurora__canvas.is-ready + .aurora__fallback,
+.aurora:has(.aurora__canvas.is-ready) .aurora__fallback {
+  opacity: 0;
 }
-@keyframes aur1 {
-  from { transform: translateX(-6%) rotate(-8deg) scaleY(1); }
-  to { transform: translateX(8%) rotate(-3deg) scaleY(1.35); }
-}
-@keyframes aur2 {
-  from { transform: translateX(6%) rotate(6deg) scaleY(1); }
-  to { transform: translateX(-8%) rotate(1deg) scaleY(1.4); }
+@media (max-width: 760px) {
+  .aurora {
+    height: 620px;
+  }
 }
 
 .star {
@@ -334,6 +374,39 @@ a:hover {
 @keyframes twinkle {
   0%, 100% { opacity: 0.2; transform: scale(0.7); }
   50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* Floating glowing orbs + soft mint mist (used inside sections) */
+.drift-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(220, 255, 240, 0.55), rgba(95, 240, 190, 0.16) 40%, rgba(95, 240, 190, 0) 70%);
+  border: 1px solid rgba(160, 255, 220, 0.25);
+  box-shadow: 0 0 24px rgba(95, 240, 190, 0.2);
+  animation: orb-float linear infinite;
+}
+@keyframes orb-float {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(14px, -60px); }
+  100% { transform: translate(0, 0); }
+}
+.mist {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(95, 240, 190, 0.22);
+  filter: blur(40px);
+  opacity: 0.35;
+  animation: mist-drift linear infinite alternate;
+}
+@keyframes mist-drift {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(60px); }
 }
 
 /* Shared rise-in used by page headers */
@@ -367,13 +440,13 @@ html[data-tab-hidden] *::after {
   html {
     scroll-behavior: auto;
   }
+  /* Jump every animation to its end state (keeps "forwards" fills visible) */
   *,
   *::before,
   *::after {
-    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition: none !important;
-  }
-  .star {
-    opacity: 0.6;
   }
 }

@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SkyBackground } from "@/components/SkyBackground";
 import { VisibilityPause } from "@/components/VisibilityPause";
+import { INTRO_KEY } from "@/lib/intro";
 import { htmlLang, routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -54,7 +55,19 @@ export default async function LocaleLayout({ children, params }: Props) {
   const t = await getTranslations({ locale });
 
   return (
-    <html lang={htmlLang[locale]} className={`${sora.variable} ${notoThai.variable} ${notoSC.variable}`}>
+    <html
+      lang={htmlLang[locale]}
+      className={`${sora.variable} ${notoThai.variable} ${notoSC.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Home intro plays once per session: mark it done before first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("${INTRO_KEY}"))document.documentElement.setAttribute("data-intro","done")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <NextIntlClientProvider>
           <a href="#main" className="skip-link">
