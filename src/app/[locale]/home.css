@@ -247,33 +247,7 @@
   align-items: center;
   gap: 14px;
 }
-/* Glowing star before the nickname: soft glow, gentle twinkle (transform/opacity only) */
-.glow-star {
-  position: relative;
-  flex: none;
-  display: inline-block;
-  filter: drop-shadow(0 0 6px rgba(95, 240, 190, 0.85)) drop-shadow(0 0 16px rgba(95, 240, 190, 0.45));
-}
-.glow-star svg {
-  display: block;
-  overflow: visible;
-}
-.glow-star__core {
-  transform-origin: 24px 24px;
-  animation: star-twinkle 3.2s ease-in-out infinite;
-}
-.glow-star__rays {
-  transform-origin: 24px 24px;
-  animation: star-rays 3.2s ease-in-out infinite;
-}
-@keyframes star-twinkle {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50% { transform: scale(0.82) rotate(12deg); }
-}
-@keyframes star-rays {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(0.7); opacity: 0.55; }
-}
+
 .tagline {
   margin: 28px 0 0;
   max-width: 460px;
